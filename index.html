@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Текстова Стеганографія | Cyber-Workspace</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="main.js"></script>
+</head>
+
+<body>
+
+    <div class="workspace-wrapper">
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                TXT <span>Стеганографія</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <button id="nav-embed" class="nav-link active" onclick="switchView('embed')">
+                        <span>📥</span> Вбудувати дані
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button id="nav-extract" class="nav-link" onclick="switchView('extract')">
+                        <span>📤</span> Вилучити дані
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+
+            <div id="view-embed" class="deck-view active">
+                <div class="grid-layout">
+
+                    <div class="control-column">
+                        <div class="panel-card">
+                            <div class="panel-header">1. Вибір алгоритму та захисту</div>
+
+                            <div class="method-list">
+                                <input type="radio" id="embed-method-zero" name="stegoMethod" value="zeroWidth"
+                                    class="tech-radio-input" checked>
+                                <label for="embed-method-zero" class="tech-radio-label">Символи нульової ширини</label>
+
+                                <input type="radio" id="embed-method-case" name="stegoMethod" value="case"
+                                    class="tech-radio-input">
+                                <label for="embed-method-case" class="tech-radio-label">Зміна регістру літер</label>
+
+                                <input type="radio" id="embed-method-space" name="stegoMethod" value="space"
+                                    class="tech-radio-input">
+                                <label for="embed-method-space" class="tech-radio-label">Маніпуляція пробілами</label>
+
+                                <input type="radio" id="embed-method-color" name="stegoMethod" value="color"
+                                    class="tech-radio-input">
+                                <label for="embed-method-color" class="tech-radio-label">Зміна кольору шрифту (тільки
+                                    HTML)</label>
+                            </div>
+
+                            <div class="cipher-box">
+                                <input type="checkbox" id="useCaesar" style="transform: scale(1.2);">
+                                <label for="useCaesar"
+                                    style="color: var(--text-pure); font-weight: 600; cursor:pointer;">Додати шифр
+                                    Цезаря</label>
+                                <span style="margin-left: auto; color: var(--text-dim);">Зсув:</span>
+                                <input type="number" id="caesarShift" value="3">
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-header">2. Вхідні дані</div>
+
+                            <div class="input-wrapper">
+                                <label>Текст-носій (Оригінал)</label>
+                                <textarea id="input-cover-text" class="input-control"
+                                    placeholder="Введіть основний видимий текст сюди..."></textarea>
+                            </div>
+
+                            <div class="input-wrapper">
+                                <label>Секретне повідомлення</label>
+                                <textarea id="input-secret-text" class="input-control" style="min-height: 80px;"
+                                    placeholder="Дані для приховування..."></textarea>
+                            </div>
+
+                            <button class="action-btn btn-indigo" onclick="AppUI.executeEmbedding()">Вбудувати в
+                                текст</button>
+                        </div>
+                    </div>
+
+                    <div class="log-column">
+                        <div class="panel-card">
+                            <div class="panel-header">3. Результат та Експорт</div>
+
+                            <div id="embed-stats" class="terminal-log hidden" style="margin-bottom: 1.5rem;"></div>
+
+                            <div class="input-wrapper">
+                                <label>Візуалізація з маркерами</label>
+                                <div id="embed-visualizer" class="visualizer-box">Очікування операції вбудовування...
+                                </div>
+                            </div>
+
+                            <div id="export-panel" class="split-row hidden">
+                                <button id="btn-save-txt" class="action-btn btn-outline"
+                                    onclick="AppUI.exportResult('txt')">Зберегти .TXT</button>
+                                <button id="btn-save-html" class="action-btn btn-outline"
+                                    onclick="AppUI.exportResult('html')">Зберегти .HTML</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="view-extract" class="deck-view">
+                <div class="grid-layout">
+
+                    <div class="control-column">
+                        <div class="panel-card">
+                            <div class="panel-header">Конфігурація декодера</div>
+
+                            <div class="method-list">
+                                <input type="radio" id="extract-method-zero" name="extractMethod" value="zeroWidth"
+                                    class="tech-radio-input" checked>
+                                <label for="extract-method-zero" class="tech-radio-label">Символи нульової
+                                    ширини</label>
+
+                                <input type="radio" id="extract-method-case" name="extractMethod" value="case"
+                                    class="tech-radio-input">
+                                <label for="extract-method-case" class="tech-radio-label">Зміна регістру літер</label>
+
+                                <input type="radio" id="extract-method-space" name="extractMethod" value="space"
+                                    class="tech-radio-input">
+                                <label for="extract-method-space" class="tech-radio-label">Маніпуляція пробілами</label>
+                                    
+                                <input type="radio" id="extract-method-color" name="extractMethod" value="color"
+                                    class="tech-radio-input">
+                                <label for="extract-method-color" class="tech-radio-label">Зміна кольору шрифту (з HTML
+                                    файлу)</label>
+                            </div>
+
+                            <div class="cipher-box">
+                                <input type="checkbox" id="extractUseCaesar" style="transform: scale(1.2);">
+                                <label for="extractUseCaesar"
+                                    style="color: var(--text-pure); font-weight: 600; cursor:pointer;">Зняти шифр
+                                    Цезаря</label>
+                                <span style="margin-left: auto; color: var(--text-dim);">Зсув:</span>
+                                <input type="number" id="extractCaesarShift" value="3">
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-header">Завантаження носія</div>
+                            <input type="file" id="file-stego-upload" accept=".txt,.html" class="hidden"
+                                onchange="AppUI.handleFileUpload(event)">
+                            <button class="action-btn btn-outline"
+                                onclick="document.getElementById('file-stego-upload').click()">Обрати файл (.TXT /
+                                .HTML)</button>
+                            <div id="upload-filename"
+                                style="margin-top: 1rem; text-align: center; color: var(--text-dim); font-size: 0.9rem;">
+                                Файл не вибрано</div>
+
+                            <button class="action-btn btn-mint" style="margin-top: 1.5rem;"
+                                onclick="AppUI.executeExtraction()">Вилучити повідомлення</button>
+                        </div>
+                    </div>
+
+                    <div class="log-column">
+                        <div class="panel-card">
+                            <div class="panel-header">Відновлене повідомлення</div>
+                            <div class="input-wrapper">
+                                <div id="extract-terminal" class="terminal-log">Очікування потоку даних...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+</body>
+
+</html>
